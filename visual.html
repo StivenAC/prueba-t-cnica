@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>grafico</title>
+    <style>
+        body{font-family:sans-serif;margin:20px}
+        #grafico{display:flex;align-items:flex-end;height:350px;border-left:2px solid #333;border-bottom:2px solid #333;padding:10px;gap:8px;}
+        .barra{flex:1;background:#007acc;position:relative;display:flex;align-items:flex-end;justify-content:center;}
+        .barra span{writing-mode:vertical-rl;transform:rotate(180deg);color:white;font-size:12px;padding:2px;}
+        .leyenda{margin-top:8px;display:flex;gap:20px;}
+    </style>
+</head>
+<body>
+<h1>Grafico</h1>
+<div id="grafico"></div>
+<div class="leyenda"><div>eje x: regiones</div><div>eje y: ventas totales</div></div>
+<script>
+fetch('datos.csv').then(r=>r.text()).then(csv=>{
+ const rows=csv.trim().split(/\r?\n/).map(l=>l.split(','));
+ if(rows.length<2)return;
+ const header=rows[0].map(h=>h.trim().toLowerCase());
+ const data=rows.slice(1).map(r=>({
+   region: header.indexOf('region')>=0?r[header.indexOf('region')].trim():`Region ${rows.indexOf(r)}`,
+   total: parseFloat(r[header.indexOf('total_ventas')>=0?header.indexOf('total_ventas'):0])||0
+ }));
+ const totals={};
+ data.forEach(item=>{totals[item.region]=(totals[item.region]||0)+item.total});
+ const entries=Object.entries(totals);
+ const max=Math.max(...entries.map(([,v])=>v),1);
+ const cont=document.getElementById('grafico');
+ cont.innerHTML='';
+ entries.forEach(([region,total])=>{
+   const h=total/max*100;
+   const d=document.createElement('div'); d.className='barra'; d.style.height=h+'%';
+   const t=document.createElement('span'); t.textContent=Math.round(total).toString();
+   d.appendChild(t);
+   const label=document.createElement('div'); label.style.position='absolute'; label.style.bottom='-20px'; label.style.left='50%'; label.style.transform='translateX(-50%)'; label.style.color='#000'; label.style.fontSize='12px'; label.textContent=region;
+   d.appendChild(label);
+   cont.appendChild(d);
+ });
+});
+</script>
+</body>
+</html>

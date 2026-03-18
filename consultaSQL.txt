@@ -1,0 +1,2 @@
+select region, SUM(CAST("total_ventas" AS DECIMAL (18,2))) AS total_ventas, SUM(CAST("cantidad" AS DECIMAL(18,2))) AS numero_transacciones, AVG("cantidad") FROM ventas
+GROUP BY region
